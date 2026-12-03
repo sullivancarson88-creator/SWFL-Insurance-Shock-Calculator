@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWFL Insurance Shock Calculator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef3f4;--surface:#fff;--ink:#12303a;--muted:#5b747c;--line:#d5e0e3;--accent:#0b6e7f;--accent-soft:#dff0f3;--good:#17803d;--good-bg:#e0f4e6;--bad:#c62828;--bad-bg:#fbe4e2;--warn:#8a5a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1f;--surface:#14262d;--ink:#e3eef1;--muted:#93aab1;--line:#26404a;--accent:#4cc3d6;--accent-soft:#17353d;--good:#5fd68a;--good-bg:#12361f;--bad:#ff8a80;--bad-bg:#3d1c1a;--warn:#f0b955;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a1f;--surface:#14262d;--ink:#e3eef1;--muted:#93aab1;--line:#26404a;--accent:#4cc3d6;--accent-soft:#17353d;--good:#5fd68a;--good-bg:#12361f;--bad:#ff8a80;--bad-bg:#3d1c1a;--warn:#f0b955;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+header{padding:8px 0 18px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 4px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:68ch}
+h2{font-size:1.1rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:600;color:var(--accent);padding:0;margin-bottom:8px}
+.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.f label{font-size:.9rem;flex:1}
+.in{position:relative;width:140px;flex:none}
+.in input{width:100%;padding:7px 9px 7px 22px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;text-align:right}
+.in.pct input,.in.yr input,.in.x input{padding-left:9px;padding-right:26px}
+.in .u{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none}
+.in .l{left:9px}.in .r{right:9px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.in.err input{border-color:var(--bad);background:var(--bad-bg)}
+.msg{color:var(--bad);font-size:.78rem;margin:-4px 0 8px;text-align:right}
+#banner{display:none;background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-weight:500}
+.slider-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.big{font-size:2.4rem;font-weight:700;letter-spacing:-.03em;color:var(--accent);min-width:110px}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--accent);height:28px}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card .k{color:var(--muted);font-size:.82rem}
+.card .v{font-size:1.45rem;font-weight:700;letter-spacing:-.02em}
+.card .d{font-size:.85rem}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
+.pill.good{background:var(--good-bg)}.pill.bad{background:var(--bad-bg)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.85rem;color:var(--muted);font-weight:600}
+tbody tr.sel{background:var(--accent-soft)}
+td.sec{font-weight:600;color:var(--accent);background:var(--bg);text-align:left}
+.tip{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.note{background:var(--accent-soft);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:.92rem}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}
+.gl p{margin:0;font-size:.9rem;color:var(--muted)}.gl b{color:var(--ink)}
+footer{color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>SWFL Insurance Shock Calculator</h1>
+  <p>See how a jump in your property insurance premium changes NOI, value, lender coverage and cash flow. Edit any assumption below; every result updates as you type.</p>
+</header>
+
+<div id="banner" role="alert"></div>
+
+<section>
+  <h2>Property and financing assumptions</h2>
+  <p class="sub">Annual figures. Defaults model an 8-unit Southwest Florida rental; replace them with your own.</p>
+  <div class="grid3" id="inputs"></div>
+</section>
+
+<section>
+  <h2>Insurance stress test</h2>
+  <p class="sub">Drag to raise the annual premium from 0% to 100% above today’s premium.</p>
+  <div class="slider-box">
+    <div class="big" id="pctOut">50%</div>
+    <div style="flex:1;min-width:220px">
+      <input type="range" id="shock" min="0" max="100" step="1" value="50" aria-label="Insurance premium increase percent">
+      <div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <h2>Base case vs. stressed case</h2>
+  <p class="sub">Same property, same loan. Only the insurance premium changes.</p>
+  <div class="tw"><table id="cmp"></table></div>
+</section>
+
+<section>
+  <h2>Lender test: how much insurance can the loan absorb?</h2>
+  <p class="sub">Lenders typically require a debt service coverage ratio (DSCR) of at least the minimum below.</p>
+  <div class="cov" id="cov"></div>
+  <div class="note" id="covNote"></div>
+</section>
+
+<section>
+  <h2>Sensitivity table</h2>
+  <p class="sub">Results at fixed premium increases. The row closest to your slider setting is shaded.</p>
+  <div class="tw"><table id="sens"></table></div>
+</section>
+
+<section>
+  <h2>What the metrics mean</h2>
+  <div class="gl">
+    <p><b>Effective gross income (EGI).</b> Rent plus other income, minus vacancy and credit loss.</p>
+    <p><b>Net operating income (NOI).</b> EGI minus operating expenses (taxes, insurance, maintenance, utilities, management). Excludes debt payments.</p>
+    <p><b>Cap rate and value.</b> Value = NOI ÷ market cap rate. Because buyers price off NOI, each $1 of lost NOI removes $1 ÷ cap rate of value.</p>
+    <p><b>Debt service.</b> Yearly principal and interest on the loan, from the loan amount, rate and amortization.</p>
+    <p><b>DSCR.</b> NOI ÷ annual debt service. Below the lender’s minimum (often 1.25x) a loan may be denied, resized or called out of covenant.</p>
+    <p><b>Debt yield.</b> NOI ÷ loan amount. A lender’s view of return on the loan, ignoring rate and term.</p>
+    <p><b>Cash flow after debt.</b> NOI minus debt service: what the owner keeps before taxes and reserves.</p>
+    <p><b>Max insurance premium.</b> The highest yearly premium at which DSCR still equals the minimum, holding everything else constant.</p>
+  </div>
+</section>
+<footer>For education and screening only. Not financial, legal or lending advice. Confirm quotes and loan terms with your agent and lender.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var FIELDS=[
+ {g:"Income",items:[
+  ["gpr","Gross potential rent","$",168000,"usd"],
+  ["vac","Vacancy and credit loss","%",6,"pct",0,100],
+  ["oth","Other income","$",4800,"usd"]]},
+ {g:"Operating expenses",items:[
+  ["tax","Property taxes","$",21000,"usd"],
+  ["ins","Insurance premium (current)","$",18000,"usd"],
+  ["mnt","Maintenance and repairs","$",12000,"usd"],
+  ["utl","Utilities and other","$",6000,"usd"],
+  ["mgt","Management fee (% of EGI)","%",8,"pct",0,100]]},
+ {g:"Valuation and financing",items:[
+  ["cap","Market cap rate","%",7,"pct",0.5,30],
+  ["loan","Loan amount","$",900000,"usd"],
+  ["rate","Interest rate","%",7,"pct",0,30],
+  ["am","Amortization period","yrs",30,"yr",1,50],
+  ["min","Lender minimum DSCR","x",1.25,"x",0.5,5]]}
+];
+var $=function(id){return document.getElementById(id)};
+var usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+function money(v){return v==null||!isFinite(v)?"n/a":(v<0?"-":"")+usd.format(Math.abs(v))}
+function pct(v,d){return v==null||!isFinite(v)?"n/a":(v*100).toFixed(d==null?1:d)+"%"}
+function xf(v){return v==null||!isFinite(v)?"n/a":v.toFixed(2)+"x"}
+function sgn(v,f){return (v>0?"+":"")+f(v)}
+
+// build inputs
+var meta={};
+$("inputs").innerHTML=FIELDS.map(function(grp){
+  return '<fieldset><legend>'+grp.g+'</legend>'+grp.items.map(function(f){
+    meta[f[0]]=f;
+    var pre=f[2]==="$"?'<span class="u l">$</span>':"";
+    var suf=f[2]!=="$"?'<span class="u r">'+f[2]+'</span>':"";
+    return '<div class="f"><label for="'+f[0]+'">'+f[1]+'</label><div class="in '+f[4]+'" id="w_'+f[0]+'">'+pre+
+      '<input id="'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+f[3]+'">'+suf+'</div></div><div class="msg" id="m_'+f[0]+'" hidden></div>';
+  }).join("")+'</fieldset>';
+}).join("");
+
+function read(){
+  var v={},errs=[];
+  Object.keys(meta).forEach(function(k){
+    var f=meta[k],el=$(k),raw=el.value.trim(),n=parseFloat(raw),bad="";
+    var lo=f[5]!=null?f[5]:0,hi=f[6];
+    if(raw===""||!isFinite(n))bad="Enter a number.";
+    else if(n<lo)bad="Must be at least "+lo+(f[2]==="%"?"%":"")+".";
+    else if(hi!=null&&n>hi)bad="Must be no more than "+hi+(f[2]==="%"?"%":"")+".";
+    $("w_"+k).classList.toggle("err",!!bad);
+    var m=$("m_"+k);m.hidden=!bad;m.textContent=bad;
+    if(bad){errs.push(f[1]);n=NaN}
+    v[k]=n;
+  });
+  return {v:v,errs:errs};
+}
+
+function calc(p,ins){
+  var egi=p.gpr*(1-p.vac/100)+p.oth;
+  var mgmt=egi*p.mgt/100;
+  var opex=p.tax+ins+p.mnt+p.utl+mgmt;
+  var noi=egi-opex;
+  var value=p.cap>0?noi/p.cap*100:null;
+  var n=p.am*12,r=p.rate/100/12,ds;
+  if(!(n>0))ds=null;
+  else if(r===0)ds=p.loan/n*12;
+  else ds=p.loan*r/(1-Math.pow(1+r,-n))*12;
+  var dscr=ds>0?noi/ds:null;
+  var dy=p.loan>0?noi/p.loan:null;
+  var cf=ds==null?null:noi-ds;
+  var ltv=value>0?p.loan/value:null;
+  return {ins:ins,egi:egi,opex:opex,noi:noi,value:value,ds:ds,dscr:dscr,dy:dy,cf:cf,ltv:ltv};
+}
+function pill(ok,t){return '<span class="pill '+(ok?"good":"bad")+'">'+t+'</span>'}
+function cls(d,invert){if(d==null||Math.abs(d)<0.5)return "";return (d>0)!==!!invert?"good":"bad"}
+
+var SC=[0,10,25,50,75,100];
+function render(){
+  var rd=read(),p=rd.v,s=+$("shock").value;
+  $("pctOut").textContent=s+"%";
+  var ban=$("banner");
+  if(rd.errs.length){
+    ban.style.display="block";
+    ban.textContent="Fix these inputs to see results: "+rd.errs.join(", ")+".";
+    ["cards","cmp","cov","sens"].forEach(function(i){$(i).innerHTML=""});
+    $("covNote").textContent="Waiting for valid inputs.";return;
+  }
+  ban.style.display="none";
+  var base=calc(p,p.ins),st=calc(p,p.ins*(1+s/100)),min=p.min;
+  var ok=function(c){return c.dscr!=null&&c.dscr>=min};
+
+  // summary cards
+  var dNoi=st.noi-base.noi,dVal=base.value!=null?st.value-base.value:null,dCf=st.cf!=null?st.cf-base.cf:null;
+  $("cards").innerHTML=[
+   ["Stressed NOI",money(st.noi),sgn(dNoi,money)+" vs. base",cls(dNoi)],
+   ["Stressed property value",money(st.value),dVal==null?"Set a cap rate above 0":sgn(dVal,money)+" vs. base",cls(dVal)],
+   ["Stressed DSCR",xf(st.dscr),ok(st)?pill(true,"Meets "+xf(min)):pill(false,"Below "+xf(min)),""],
+   ["Stressed cash flow after debt",money(st.cf),dCf==null?"":sgn(dCf,money)+" vs. base",cls(st.cf<0?-1:dCf)]
+  ].map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v '+(c[0].indexOf("DSCR")<0?cls(c[0].indexOf("cash")>=0?st.cf:(c[0].indexOf("value")>=0?dVal:dNoi)):"")+'">'+c[1]+'</div><div class="d '+c[3]+'">'+c[2]+'</div></div>'}).join("");
+
+  // comparison
+  var rows=[
+   ["h","Operating performance"],
+   ["Insurance premium",base.ins,st.ins,money,1],
+   ["Effective gross income",base.egi,st.egi,money,0],
+   ["Operating expenses",base.opex,st.opex,money,1],
+   ["Net operating income (NOI)",base.noi,st.noi,money,0],
+   ["h","Valuation"],
+   ["Property value (NOI ÷ cap rate)",base.value,st.value,money,0],
+   ["h","Financing"],
+   ["Annual debt service",base.ds,st.ds,money,1],
+   ["DSCR",base.dscr,st.dscr,xf,0],
+   ["Debt yield",base.dy,st.dy,function(v){return pct(v,2)},0],
+   ["Loan-to-value",base.ltv,st.ltv,function(v){return pct(v,1)},1],
+   ["Cash flow after debt",base.cf,st.cf,money,0]
+  ];
+  var h='<thead><tr><th></th><th>Base case</th><th>Stressed (+'+s+'%)</th><th>Change</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    if(r[0]==="h"){h+='<tr><td class="sec" colspan="4">'+r[1]+'</td></tr>';return}
+    var a=r[1],b=r[2],f=r[3],d=(a==null||b==null)?null:b-a;
+    var chg=d==null?"n/a":(r[0]==="DSCR"?sgn(d,xf):r[0]==="Debt yield"||r[0]==="Loan-to-value"?sgn(d*100,function(x){return x.toFixed(2)+" pts"}):sgn(d,money));
+    var c=d==null?"":cls(d,r[4]);
+    var cell=function(x,cc){return '<td class="'+cc+'">'+f(x)+'</td>'};
+    var bc="",sc="";
+    if(r[0]==="DSCR"){bc=a>=min?"good":"bad";sc=b>=min?"good":"bad"}
+    if(r[0]==="Cash flow after debt"){bc=a>=0?"good":"bad";sc=b>=0?"good":"bad"}
+    h+='<tr><td>'+r[0]+'</td>'+cell(a,bc)+cell(b,sc)+'<td class="'+c+'">'+chg+'</td></tr>';
+  });
+  h+='<tr><td>Lender minimum ('+xf(min)+')</td><td>'+pill(ok(base),ok(base)?"Pass":"Fail")+'</td><td>'+pill(ok(st),ok(st)?"Pass":"Fail")+'</td><td></td></tr></tbody>';
+  $("cmp").innerHTML=h;
+
+  // coverage
+  var maxIns=base.ds==null?null:p.ins+(base.noi-min*base.ds);
+  var room=maxIns==null?null:maxIns-p.ins;
+  var maxPct=(maxIns!=null&&p.ins>0)?maxIns/p.ins-1:null;
+  var cards=[
+   ["Base DSCR",xf(base.dscr),ok(base)?pill(true,"Meets "+xf(min)):pill(false,"Below "+xf(min))],
+   ["Max annual premium at "+xf(min),maxIns==null?"n/a":money(Math.max(maxIns,0)),maxIns!=null&&maxIns<0?'<span class="bad">Fails even with $0 insurance</span>':"Current: "+money(p.ins)],
+   ["Room before breach",room==null?"n/a":money(room),maxPct==null?"Needs a current premium above $0":'<span class="'+(room>=0?"good":"bad")+'">'+(room>=0?"Premium can rise ":"Premium must fall ")+pct(Math.abs(maxPct),1)+"</span>"]
+  ];
+  $("cov").innerHTML=cards.map(function(c){return '<div class="card"><div class="k">'+c[0]+'</div><div class="v '+(c[0].indexOf("Room")===0&&room!=null?(room>=0?"good":"bad"):"")+'">'+c[1]+'</div><div class="d">'+c[2]+'</div></div>'}).join("");
+  var note;
+  if(base.ds==null||base.ds===0)note="No debt service on this loan, so there is no DSCR limit. Enter a loan amount and term to test coverage.";
+  else if(room<0)note="At today’s premium the loan already falls short of "+xf(min)+". Insurance would need to drop to about "+money(Math.max(maxIns,0))+" a year (or NOI rise by "+money(-room)+") to qualify.";
+  else note="The loan stays at or above "+xf(min)+" until insurance reaches "+money(maxIns)+" a year, "+money(room)+" above today’s premium"+(maxPct!=null?" ("+pct(maxPct,1)+" increase)":"")+". Your slider setting of "+s+"% puts the premium at "+money(st.ins)+(ok(st)?", still inside the limit.":", which breaches it.");
+  $("covNote").textContent=note;
+
+  // sensitivity
+  var nearest=SC.reduce(function(a,b){return Math.abs(b-s)<Math.abs(a-s)?b:a});
+  var t='<thead><tr><th>Insurance increase<span class="tip">New annual premium</span></th><th>NOI</th><th>Property value</th><th>DSCR</th><th>Cash flow after debt</th><th>Lender test</th></tr></thead><tbody>';
+  SC.forEach(function(x){
+    var c=calc(p,p.ins*(1+x/100));
+    t+='<tr class="'+(x===nearest?"sel":"")+'"><td>+'+x+'%<span class="tip">'+money(c.ins)+'</span></td><td>'+money(c.noi)+'</td><td>'+money(c.value)+'</td>'+
+      '<td class="'+(ok(c)?"good":"bad")+'">'+xf(c.dscr)+'</td><td class="'+(c.cf!=null&&c.cf>=0?"good":"bad")+'">'+money(c.cf)+'</td><td>'+pill(ok(c),ok(c)?"Pass":"Fail")+'</td></tr>';
+  });
+  $("sens").innerHTML=t+'</tbody>';
+}
+document.addEventListener("input",function(e){if(e.target.id==="shock"||meta[e.target.id])render()});
+render();
+})();
+</script>
+</body>
+</html>
